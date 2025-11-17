@@ -1,0 +1,63 @@
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  
+  try {
+    // Prepare event data with currency and ticket_prices
+    const eventData = {
+      ...formData,
+      currency: currency,
+      ticket_prices: {
+        regular: ticketPrices.regular ? parseFloat(ticketPrices.regular) : null,
+        vip: ticketPrices.vip ? parseFloat(ticketPrices.vip) : null,
+        premium: ticketPrices.premium ? parseFloat(ticketPrices.premium) : null
+      }
+    };
+    
+    const token = localStorage.getItem('token');
+    
+    let response;
+    if (editingEvent) {
+      // Update existing event using organizer endpoint
+      response = await fetch(`http://localhost:5002/api/organizer/events/${editingEvent.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(eventData)
+      });
+    } else {
+      // Create new event using organizer endpoint
+      response = await fetch('http://localhost:5002/api/organizer/events', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(eventData)
+      });
+    }
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || 'Failed to save event');
+    }
+    
+    const result = await response.json();
+    
+    // Show a more informative alert based on the message
+    if (result.message && result.message.includes('Very large image was replaced')) {
+      alert(result.message + ' You can try uploading a smaller image if you want the actual image to appear.');
+    } else {
+      alert(result.message || (editingEvent ? 'Event updated successfully!' : 'Event created successfully!'));
+    }
+    
+    setShowModal(false);
+    setEditingEvent(null);
+    resetForm();
+    fetchEvents();
+  } catch (error) {
+    console.error('Error saving event:', error);
+    alert('Failed to save event: ' + (error.message || 'Unknown error'));
+  }
+};

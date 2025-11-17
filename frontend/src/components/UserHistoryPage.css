@@ -1,0 +1,224 @@
+/* Import EventsPage.css base styles */
+@import './WishlistPage.css';
+
+/* History-specific styles */
+.history-tabs {
+  display: flex;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.history-tab {
+  padding: 12px 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #b0b8d4;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.history-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.history-tab:hover::before {
+  opacity: 1;
+}
+
+.history-tab:hover {
+  border-color: #667eea;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+}
+
+.history-tab.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+  transform: translateY(-2px);
+}
+
+/* History Grid */
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 24px;
+  padding: 20px 0;
+}
+
+.history-card {
+  background: #151a35;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeInUp 0.6s ease-out both;
+}
+
+.history-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 
+    0 20px 40px rgba(102, 126, 234, 0.3),
+    0 0 0 1px rgba(102, 126, 234, 0.2);
+  border-color: #667eea;
+}
+
+.history-card-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.history-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.history-card:hover .history-card-image img {
+  transform: scale(1.1);
+}
+
+.history-status-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.history-status-badge.attended {
+  background: rgba(52, 168, 83, 0.9);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(52, 168, 83, 0.3);
+}
+
+.history-status-badge.upcoming {
+  background: rgba(251, 188, 5, 0.9);
+  color: #0a0e27;
+  box-shadow: 0 4px 12px rgba(251, 188, 5, 0.3);
+}
+
+.history-card-content {
+  padding: 24px;
+}
+
+.history-card-category {
+  display: inline-block;
+  background: rgba(102, 126, 234, 0.15);
+  color: #667eea;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.history-card-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+.history-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.history-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b0b8d4;
+  font-size: 14px;
+}
+
+.history-meta-item svg {
+  color: #667eea;
+  flex-shrink: 0;
+}
+
+.history-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.history-ticket-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b0b8d4;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.history-ticket-type svg {
+  color: #667eea;
+}
+
+.btn-view-details {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+
+.btn-view-details:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .history-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .history-tabs {
+    flex-wrap: wrap;
+  }
+
+  .history-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .btn-view-details {
+    width: 100%;
+  }
+}
