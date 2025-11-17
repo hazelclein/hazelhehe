@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './OrganizerDashboard.css';
-import api from '../services/api';
+import api, { API_URL } from '../services/api';
 
 const OrganizerDashboard = () => {
   const [user, setUser] = useState(null);
@@ -68,7 +68,7 @@ const OrganizerDashboard = () => {
   const fetchOrganizerData = async () => {
     try {
       // Fetch organizer profile
-      const profileResponse = await fetch('http://localhost:5002/api/organizer/profile', {
+      const profileResponse = await fetch(`${API_URL}/organizer/profile`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
@@ -96,7 +96,7 @@ const OrganizerDashboard = () => {
       }
 
       // Fetch organizer events
-      const eventsResponse = await fetch('http://localhost:5002/api/organizer/events', {
+      const eventsResponse = await fetch(`${API_URL}/organizer/events`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
@@ -159,7 +159,7 @@ const OrganizerDashboard = () => {
     e.preventDefault();
     
     try {
-      const response = await fetch('http://localhost:5002/api/organizer/profile', {
+      const response = await fetch(`${API_URL}/organizer/profile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -501,9 +501,7 @@ const OrganizerDashboard = () => {
           <div className="organizer-stat-card">
             <div className="organizer-stat-icon" style={{background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'}}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2"/>
-                <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2"/>
+                <path d="M17 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2"/>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2"/>
               </svg>
             </div>

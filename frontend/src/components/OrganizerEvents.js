@@ -131,7 +131,7 @@ const OrganizerEvents = () => {
       setLoading(true);
       // Fetch organizer's events only
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5002/api/organizer/events', {
+      const response = await fetch('http://localhost:5000/api/organizer/events', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -342,7 +342,7 @@ const OrganizerEvents = () => {
       
       if (editingEvent) {
         // Update existing event using organizer endpoint
-        const response = await fetch(`http://localhost:5002/api/organizer/events/${editingEvent.id}`, {
+        const response = await fetch(`http://localhost:5000/api/organizer/events/${editingEvent.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -359,7 +359,7 @@ const OrganizerEvents = () => {
         alert('Event updated successfully!');
       } else {
         // Create new event using organizer endpoint
-        const response = await fetch('http://localhost:5002/api/organizer/events', {
+        const response = await fetch('http://localhost:5000/api/organizer/events', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -456,7 +456,7 @@ const OrganizerEvents = () => {
     try {
       const token = localStorage.getItem('token');
       // Delete event using organizer endpoint
-      const response = await fetch(`http://localhost:5002/api/organizer/events/${id}`, {
+      const response = await fetch(`http://localhost:5000/api/organizer/events/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`

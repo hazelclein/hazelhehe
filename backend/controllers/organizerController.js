@@ -99,6 +99,30 @@ const organizerController = {
     }
   },
 
+  // Get organizer profile by user ID (for admin use)
+  getProfileById: async (req, res) => {
+    const { userId } = req.params;
+
+    try {
+      const [profile] = await db.query(
+        `SELECT op.*, u.username, u.email, u.full_name 
+         FROM organizer_profiles op
+         JOIN users u ON op.user_id = u.id
+         WHERE op.user_id = ?`,
+        [userId]
+      );
+
+      if (profile.length === 0) {
+        return res.status(404).json({ message: 'Organizer profile not found' });
+      }
+
+      res.json(profile[0]);
+    } catch (error) {
+      console.error('Get profile by ID error:', error);
+      res.status(500).json({ message: 'Server error' });
+    }
+  },
+
   // Update organizer profile
   updateProfile: async (req, res) => {
     const userId = req.user.id;

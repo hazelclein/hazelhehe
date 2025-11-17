@@ -84,13 +84,13 @@ class User {
   static async getBannedOrganizers() {
     try {
       const query = `
-        SELECT u.id, u.username, u.email, u.full_name, u.role, u.created_at,
+        SELECT u.id, u.username, u.email, u.full_name, u.role, u.created_at, u.banned_date,
                op.organization_name, op.organization_type, op.phone, op.address,
                op.city, op.country, op.contact_person, op.contact_email, op.is_verified
         FROM users u
         LEFT JOIN organizer_profiles op ON u.id = op.user_id
-        WHERE u.role = 'user' AND op.user_id IS NOT NULL
-        ORDER BY u.created_at DESC
+        WHERE (u.role = 'user' AND op.user_id IS NOT NULL) OR u.was_organizer = 1
+        ORDER BY COALESCE(u.banned_date, u.created_at) DESC
       `;
       const [results] = await db.query(query);
       return results;
@@ -123,6 +123,16 @@ class User {
       if (userData.password !== undefined) {
         fields.push('password = ?');
         values.push(userData.password);
+      }
+      
+      if (userData.banned_date !== undefined) {
+        fields.push('banned_date = ?');
+        values.push(userData.banned_date);
+      }
+      
+      if (userData.was_organizer !== undefined) {
+        fields.push('was_organizer = ?');
+        values.push(userData.was_organizer);
       }
 
       if (fields.length === 0) {

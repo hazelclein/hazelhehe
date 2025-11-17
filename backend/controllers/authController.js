@@ -227,7 +227,7 @@ exports.getBannedOrganizers = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const { full_name, email, role, password } = req.body;
+    const { full_name, email, role, password, banned_date, was_organizer } = req.body;
 
     const user = await User.findById(id);
     if (!user) {
@@ -256,6 +256,8 @@ exports.updateUser = async (req, res) => {
     if (full_name !== undefined) updatePayload.full_name = full_name;
     if (email !== undefined) updatePayload.email = email;
     if (role !== undefined) updatePayload.role = role;
+    if (banned_date !== undefined) updatePayload.banned_date = banned_date;
+    if (was_organizer !== undefined) updatePayload.was_organizer = was_organizer;
 
     if (password) {
       if (password.length < 8) {

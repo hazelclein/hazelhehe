@@ -8,6 +8,7 @@ import EventDetailPage from './components/EventDetailPage';
 import PaymentPage from './components/PaymentPage';
 import UserSettingsPage from './components/UserSettingsPage';
 import BlogsPage from './components/BlogsPage';
+import BlogDetailPage from './components/BlogDetailPage';
 import AdminLoginPage from './components/AdminLoginPage';
 import AdminDashboard from './components/AdminDashboard';
 import AdminEvents from './components/AdminEvents';
@@ -15,6 +16,9 @@ import AdminUsers from './components/AdminUsers';
 import AdminCategories from './components/AdminCategories';
 import AdminOrganizers from './components/AdminOrganizers';
 import AdminBannedOrganizers from './components/AdminBannedOrganizers';
+import AdminReports from './components/AdminReports';
+import AdminBlogs from './components/AdminBlogs';
+import OrganizerBlogs from './components/OrganizerBlogs';
 import WishlistPage from './components/WishlistPage';
 import UserHistoryPage from './components/UserHistoryPage';
 import MyTicketsPage from './components/MyTicketsPage';
@@ -31,6 +35,7 @@ import './App.css';
 function App() {
   const [currentPage, setCurrentPage] = useState('landing');
   const [eventId, setEventId] = useState(null);
+  const [blogId, setBlogId] = useState(null);
 
   // Simple routing based on hash
   React.useEffect(() => {
@@ -50,6 +55,10 @@ function App() {
         setCurrentPage('admin-organizers');
       } else if (hash === 'admin/banned-organizers') {
         setCurrentPage('admin-banned-organizers');
+      } else if (hash === 'admin/reports') {
+        setCurrentPage('admin-reports');
+      } else if (hash === 'admin/blogs') {
+        setCurrentPage('admin-blogs');
       } else if (hash === 'login') {
         setCurrentPage('login');
       } else if (hash === 'signin' || hash === 'register') {
@@ -60,6 +69,10 @@ function App() {
         setCurrentPage('events');
       } else if (hash === 'blogs') {
         setCurrentPage('blogs');
+      } else if (hash.startsWith('blog/')) {
+        const id = hash.split('/')[1];
+        setBlogId(id);
+        setCurrentPage('blog-detail');
       } else if (hash === 'settings') {
         setCurrentPage('settings');
       } else if (hash === 'wishlist') {
@@ -78,6 +91,8 @@ function App() {
         setCurrentPage('organizer-dashboard');
       } else if (hash === 'organizer/events') {
         setCurrentPage('organizer-events');
+      } else if (hash === 'organizer/blogs') {
+        setCurrentPage('organizer-blogs');
       } else if (hash === 'about') {
         setCurrentPage('about');
       } else if (hash.startsWith('event-detail/')) {
@@ -118,6 +133,10 @@ function App() {
         return <AdminOrganizers />;
       case 'admin-banned-organizers':
         return <AdminBannedOrganizers />;
+      case 'admin-reports':
+        return <AdminReports />;
+      case 'admin-blogs':
+        return <AdminBlogs />;
       case 'login':
         return <LoginPage />;
       case 'signin':
@@ -128,6 +147,8 @@ function App() {
         return <EventsPage />;
       case 'blogs':
         return <BlogsPage />;
+      case 'blog-detail':
+        return <BlogDetailPage blogId={blogId} />;
       case 'wishlist':
         return <WishlistPage />;
       case 'event-history':
@@ -140,7 +161,6 @@ function App() {
         return <PaymentPage eventId={eventId} />;
       case 'payment-success':
         return <PaymentSuccessPage eventId={eventId} />;
-
       case 'settings':
         return <UserSettingsPage />;
       case 'contact':
@@ -153,6 +173,8 @@ function App() {
         return <OrganizerDashboard />;
       case 'organizer-events':
         return <OrganizerEvents />;
+      case 'organizer-blogs':
+        return <OrganizerBlogs />;
       case 'about':
         return <AboutPage />;
       default:

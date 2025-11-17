@@ -6,7 +6,12 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:5173'],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
+}));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
@@ -26,6 +31,8 @@ const categoryRoutes = require('./routes/categories');
 const wishlistRoutes = require('./routes/wishlist');
 const organizerRoutes = require('./routes/organizer');
 const bookingRoutes = require('./routes/bookings');
+const reportsRoutes = require('./routes/reports');
+const blogRoutes = require('./routes/blogs');
 
 // Route sederhana untuk testing
 app.get('/', (req, res) => {
@@ -36,6 +43,7 @@ app.get('/', (req, res) => {
       auth: '/api/auth/*',
       events: '/api/events/*',
       wishlist: '/api/wishlist/*',
+      blogs: '/api/blogs/*',
       health: '/'
     }
   });
@@ -48,6 +56,8 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/organizer', organizerRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/reports', reportsRoutes);
+app.use('/api/blogs', blogRoutes);
 
 // Start server
 app.listen(PORT, () => {

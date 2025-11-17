@@ -19,6 +19,12 @@ const AdminOrganizers = () => {
   const [organizerToBan, setOrganizerToBan] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
+  
+  // State for organizer profile modal
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [organizerProfile, setOrganizerProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  
   const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
     title: '',
@@ -131,16 +137,12 @@ const AdminOrganizers = () => {
     try {
       setLoading(true);
       // Use the new API endpoint to fetch events by organizer
-      const response = await fetch(`http://localhost:5002/api/events/organizer/${organizerId}`);
-      if (response.ok) {
-        const organizerEvents = await response.json();
-        setEvents(organizerEvents);
-        return organizerEvents;
-      } else {
-        throw new Error('Failed to fetch organizer events');
-      }
+      const organizerEvents = await api.events.getByOrganizerId(organizerId);
+      setEvents(organizerEvents);
+      return organizerEvents;
     } catch (error) {
       console.error('Failed to fetch organizer events:', error);
+      alert(error.message || 'Gagal mengambil data event organizer.');
       return [];
     } finally {
       setLoading(false);
@@ -239,6 +241,25 @@ const AdminOrganizers = () => {
       console.error('Failed to delete event:', error);
       alert(error.message || 'Gagal menghapus event.');
     }
+  };
+
+  const fetchOrganizerProfile = async (organizerId) => {
+    try {
+      setProfileLoading(true);
+      const profile = await api.organizer.getProfileById(organizerId);
+      setOrganizerProfile(profile);
+      setShowProfileModal(true);
+    } catch (error) {
+      console.error('Failed to fetch organizer profile:', error);
+      alert(error.message || 'Gagal mengambil data profil organizer.');
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  const closeProfileModal = () => {
+    setShowProfileModal(false);
+    setOrganizerProfile(null);
   };
 
   const openEditModal = (event) => {
@@ -629,6 +650,22 @@ const AdminOrganizers = () => {
             </svg>
             Organizers
           </a>
+          <a href="#admin/banned-organizers" className="admin-nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2"/>
+              <path d="M9.5 9L12 11.5 14.5 9" stroke="currentColor" strokeWidth="2"/>
+              <path d="M9.5 14L12 11.5 14.5 14" stroke="currentColor" strokeWidth="2"/>
+            </svg>
+            Banned Organizers
+          </a>
+          <a href="#admin/reports" className="admin-nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2"/>
+              <path d="M9.5 9L12 11.5 14.5 9" stroke="currentColor" strokeWidth="2"/>
+              <path d="M9.5 14L12 11.5 14.5 14" stroke="currentColor" strokeWidth="2"/>
+            </svg>
+            Report Info
+          </a>
         </nav>
 
         <div className="admin-sidebar-footer">
@@ -725,6 +762,12 @@ const AdminOrganizers = () => {
                           </td>
                           <td>
                             <div className="admin-table-actions">
+                              <button 
+                                className="admin-btn-primary"
+                                onClick={() => fetchOrganizerProfile(organizer.id)}
+                              >
+                                View Profile
+                              </button>
                               <button 
                                 className="admin-btn-danger"
                                 onClick={() => openBanModal(organizer)}
@@ -1236,6 +1279,109 @@ const AdminOrganizers = () => {
           </div>
         </div>
       )}
+
+      {/* Organizer Profile Modal */}
+      {showProfileModal && (
+        <div className="admin-modal-overlay">
+          <div className="admin-modal">
+            <div className="admin-modal-header">
+              <h2>Organizer Profile</h2>
+              <button className="admin-modal-close" onClick={closeProfileModal}>
+                ×
+              </button>
+            </div>
+            <div className="admin-modal-body">
+              {profileLoading ? (
+                <div className="admin-loading">Loading profile...</div>
+              ) : organizerProfile ? (
+                <div className="admin-profile-view">
+                  <div className="admin-profile-section">
+                    <h3>Organization Information</h3>
+                    <div className="admin-profile-grid">
+                      <div className="admin-profile-item">
+                        <label>Organization Name</label>
+                        <p>{organizerProfile.organization_name || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Organization Type</label>
+                        <p>{organizerProfile.organization_type || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Phone</label>
+                        <p>{organizerProfile.phone || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Address</label>
+                        <p>{organizerProfile.address || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>City</label>
+                        <p>{organizerProfile.city || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Country</label>
+                        <p>{organizerProfile.country || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Website</label>
+                        <p>{organizerProfile.website || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Description</label>
+                        <p>{organizerProfile.description || '-'}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="admin-profile-section">
+                    <h3>Contact Information</h3>
+                    <div className="admin-profile-grid">
+                      <div className="admin-profile-item">
+                        <label>Contact Person</label>
+                        <p>{organizerProfile.contact_person || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Contact Email</label>
+                        <p>{organizerProfile.contact_email || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Contact Phone</label>
+                        <p>{organizerProfile.contact_phone || '-'}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="admin-profile-section">
+                    <h3>Verification</h3>
+                    <div className="admin-profile-grid">
+                      <div className="admin-profile-item">
+                        <label>Tax ID</label>
+                        <p>{organizerProfile.tax_id || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Business License</label>
+                        <p>{organizerProfile.business_license || '-'}</p>
+                      </div>
+                      <div className="admin-profile-item">
+                        <label>Verified Status</label>
+                        <p>{organizerProfile.is_verified ? 'Verified' : 'Not Verified'}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p>Profile not found</p>
+              )}
+            </div>
+            <div className="admin-modal-footer">
+              <button className="admin-btn-secondary" onClick={closeProfileModal}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

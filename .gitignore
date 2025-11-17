@@ -1,0 +1,13 @@
+backend/.env
+.env
+
+# Node modules
+node_modules/
+frontend/node_modules/
+
+# Cache files
+frontend/node_modules/.cache/
+*.cache
+
+# Log files
+*.log

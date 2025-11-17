@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5002/api';
+const API_URL = 'http://localhost:5000/api';
 
 // Create axios instance with default config
 const axiosInstance = axios.create({
@@ -24,7 +24,28 @@ axiosInstance.interceptors.request.use(
   }
 );
 
+// Add response interceptor for better error handling
+axiosInstance.interceptors.response.use(
+  (response) => {
+    return response;
+  },
+  (error) => {
+    if (error.response) {
+      // Server responded with error status
+      console.error('API Error Response:', error.response.status, error.response.data);
+    } else if (error.request) {
+      // Request was made but no response received
+      console.error('API Error Request:', error.request);
+    } else {
+      // Something else happened
+      console.error('API Error Message:', error.message);
+    }
+    return Promise.reject(error);
+  }
+);
+
 const api = {
+  API_URL, // Export the API_URL
   // Authentication
   auth: {
     register: async (userData) => {
@@ -156,6 +177,15 @@ const api = {
     getAll: async () => {
       try {
         const response = await axiosInstance.get('/events');
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    getByOrganizerId: async (organizerId) => {
+      try {
+        const response = await axiosInstance.get(`/events/organizer/${organizerId}`);
         return response.data;
       } catch (error) {
         throw error.response?.data || error;
@@ -341,7 +371,151 @@ const api = {
         throw error.response?.data || error;
       }
     }
+  },
+
+  // Blogs
+  blogs: {
+    // Get all published blogs (public)
+    getAll: async () => {
+      try {
+        const response = await axiosInstance.get('/blogs');
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    // Get blog by ID (public)
+    getById: async (id) => {
+      try {
+        const response = await axiosInstance.get(`/blogs/${id}`);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    // Get featured blogs
+    getFeatured: async () => {
+      try {
+        const response = await axiosInstance.get('/blogs/featured');
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    // Get my blogs (organizer)
+    getMyBlogs: async () => {
+      try {
+        const response = await axiosInstance.get('/blogs/my-blogs');
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    // Get all blogs (admin)
+    getAllAdmin: async () => {
+      try {
+        const response = await axiosInstance.get('/blogs/admin/all');
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    // Create blog
+    create: async (blogData) => {
+      try {
+        const response = await axiosInstance.post('/blogs', blogData);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    // Update blog
+    update: async (id, blogData) => {
+      try {
+        const response = await axiosInstance.put(`/blogs/${id}`, blogData);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    // Delete blog
+    delete: async (id) => {
+      try {
+        const response = await axiosInstance.delete(`/blogs/${id}`);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    }
+  },
+
+  // Organizer
+  organizer: {
+    getProfileById: async (userId) => {
+      try {
+        const response = await axiosInstance.get(`/organizer/profile/${userId}`);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    }
+  },
+
+  // Reports
+  reports: {
+    getAll: async () => {
+      try {
+        const response = await axiosInstance.get('/reports');
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    getById: async (id) => {
+      try {
+        const response = await axiosInstance.get(`/reports/${id}`);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    create: async (reportData) => {
+      try {
+        const response = await axiosInstance.post('/reports', reportData);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    update: async (id, updateData) => {
+      try {
+        const response = await axiosInstance.put(`/reports/${id}`, updateData);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    },
+
+    delete: async (id) => {
+      try {
+        const response = await axiosInstance.delete(`/reports/${id}`);
+        return response.data;
+      } catch (error) {
+        throw error.response?.data || error;
+      }
+    }
   }
 };
 
 export default api;
+export { axiosInstance, API_URL }; // Export axiosInstance and API_URL for use in components

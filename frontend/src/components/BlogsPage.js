@@ -7,11 +7,34 @@ const BlogsPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [user, setUser] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [featuredBlogs, setFeaturedBlogs] = useState([]);
 
   useEffect(() => {
     const currentUser = api.auth.getCurrentUser();
     setUser(currentUser);
+    
+    fetchBlogs();
   }, []);
+
+  const fetchBlogs = async () => {
+    try {
+      setLoading(true);
+      const response = await api.blogs.getAll();
+      const allBlogs = response.blogs || [];
+      
+      setBlogs(allBlogs);
+      
+      // Get featured blogs
+      const featured = allBlogs.filter(blog => blog.featured);
+      setFeaturedBlogs(featured);
+    } catch (error) {
+      console.error('Failed to fetch blogs:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -34,108 +57,6 @@ const BlogsPage = () => {
     { id: 'trends', name: 'Trends' },
   ];
 
-  const blogs = [
-    {
-      id: 1,
-      title: 'Top 10 Music Festivals You Should Attend in 2024',
-      excerpt: 'Discover the most exciting music festivals happening around the world this year. From electronic dance music to rock and indie...',
-      category: 'guides',
-      author: 'Sarah Johnson',
-      date: 'Nov 5, 2024',
-      readTime: '8 min read',
-      image: 'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=600&h=400&fit=crop',
-      featured: true
-    },
-    {
-      id: 2,
-      title: 'How to Plan the Perfect Event: A Complete Guide',
-      excerpt: 'Planning an event can be overwhelming. Follow our comprehensive guide to ensure your event is a success from start to finish...',
-      category: 'tips',
-      author: 'Michael Chen',
-      date: 'Nov 3, 2024',
-      readTime: '12 min read',
-      image: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=600&h=400&fit=crop',
-      featured: true
-    },
-    {
-      id: 3,
-      title: 'The Rise of Virtual Events in 2024',
-      category: 'trends',
-      excerpt: 'Virtual events have transformed the way we connect. Learn about the latest trends and technologies shaping the future...',
-      author: 'Emma Davis',
-      date: 'Nov 1, 2024',
-      readTime: '6 min read',
-      image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&h=400&fit=crop',
-      featured: false
-    },
-    {
-      id: 4,
-      title: 'Best Practices for Event Marketing',
-      excerpt: 'Marketing your event effectively is crucial for success. Discover proven strategies to maximize attendance and engagement...',
-      category: 'tips',
-      author: 'David Wilson',
-      date: 'Oct 28, 2024',
-      readTime: '10 min read',
-      image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&h=400&fit=crop',
-      featured: false
-    },
-    {
-      id: 5,
-      title: 'Behind the Scenes: Organizing a Major Concert',
-      excerpt: 'Ever wondered what goes into organizing a large-scale concert? Get an exclusive look at the planning process...',
-      category: 'news',
-      author: 'Lisa Anderson',
-      date: 'Oct 25, 2024',
-      readTime: '15 min read',
-      image: 'https://images.unsplash.com/photo-1514525255-e6e10975bc19?w=600&h=400&fit=crop',
-      featured: false
-    },
-    {
-      id: 6,
-      title: 'Event Technology Trends to Watch',
-      excerpt: 'Technology is revolutionizing the events industry. Explore the latest innovations that are changing how we experience events...',
-      category: 'trends',
-      author: 'James Taylor',
-      date: 'Oct 22, 2024',
-      readTime: '7 min read',
-      image: 'https://images.unsplash.com/photo-1551818255-e6e10975bc17?w=600&h=400&fit=crop',
-      featured: false
-    },
-    {
-      id: 7,
-      title: 'Review: Summer Music Festival 2024',
-      excerpt: 'We attended the biggest music festival of the year. Read our comprehensive review of the performances, atmosphere, and more...',
-      category: 'reviews',
-      author: 'Rachel Green',
-      date: 'Oct 20, 2024',
-      readTime: '9 min read',
-      image: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600&h=400&fit=crop',
-      featured: false
-    },
-    {
-      id: 8,
-      title: 'Sustainable Events: Going Green in 2024',
-      excerpt: 'Learn how event organizers are reducing their environmental impact and creating more sustainable experiences...',
-      category: 'guides',
-      author: 'Tom Martinez',
-      date: 'Oct 18, 2024',
-      readTime: '11 min read',
-      image: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&h=400&fit=crop',
-      featured: false
-    },
-    {
-      id: 9,
-      title: 'Networking at Events: Tips for Success',
-      excerpt: 'Make the most of your event attendance with these proven networking strategies and conversation starters...',
-      category: 'tips',
-      author: 'Sophie Brown',
-      date: 'Oct 15, 2024',
-      readTime: '5 min read',
-      image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=600&h=400&fit=crop',
-      featured: false
-    }
-  ];
-
   const filteredBlogs = blogs.filter(blog => {
     const matchesCategory = selectedCategory === 'all' || blog.category === selectedCategory;
     const matchesSearch = blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -143,7 +64,16 @@ const BlogsPage = () => {
     return matchesCategory && matchesSearch;
   });
 
-  const featuredBlogs = blogs.filter(blog => blog.featured);
+  if (loading) {
+    return (
+      <div className="blogs-page">
+        <div className="loading-container">
+          <div className="spinner"></div>
+          <p>Loading blogs...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="blogs-page">
@@ -262,12 +192,12 @@ const BlogsPage = () => {
                             <circle cx="12" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                           </svg>
                         </div>
-                        <span>{featuredBlogs[0].author}</span>
+                        <span>{featuredBlogs[0].author_full_name || featuredBlogs[0].author_name}</span>
                       </div>
                       <div className="meta-divider">•</div>
-                      <div className="blog-date">{featuredBlogs[0].date}</div>
+                      <div className="blog-date">{new Date(featuredBlogs[0].created_at).toLocaleDateString()}</div>
                       <div className="meta-divider">•</div>
-                      <div className="blog-read-time">{featuredBlogs[0].readTime}</div>
+                      <div className="blog-read-time">5 min read</div>
                     </div>
                     <a href={`#blog/${featuredBlogs[0].id}`} className="btn-read-hero">
                       Read Full Story
@@ -292,9 +222,9 @@ const BlogsPage = () => {
                         <div className="blog-category-small">{categories.find(c => c.id === blog.category)?.name}</div>
                         <h3 className="side-featured-title">{blog.title}</h3>
                         <div className="blog-meta-small">
-                          <span>{blog.author}</span>
+                          <span>{blog.author_full_name || blog.author_name}</span>
                           <span>•</span>
-                          <span>{blog.readTime}</span>
+                          <span>5 min read</span>
                         </div>
                       </div>
                     </div>
@@ -350,7 +280,7 @@ const BlogsPage = () => {
                 <div className="article-modern-content">
                   <div className="article-top-meta">
                     <div className="blog-category">{categories.find(c => c.id === blog.category)?.name}</div>
-                    <div className="blog-read-time">{blog.readTime}</div>
+                    <div className="blog-read-time">5 min read</div>
                   </div>
                   <h3 className="article-modern-title">{blog.title}</h3>
                   <p className="article-modern-excerpt">{blog.excerpt}</p>
@@ -362,9 +292,9 @@ const BlogsPage = () => {
                           <circle cx="12" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
                       </div>
-                      <span>{blog.author}</span>
+                      <span>{blog.author_full_name || blog.author_name}</span>
                     </div>
-                    <div className="article-date">{blog.date}</div>
+                    <div className="article-date">{new Date(blog.created_at).toLocaleDateString()}</div>
                   </div>
                 </div>
               </a>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './EventDetailPage.css';
-import api from '../services/api';
+import api, { axiosInstance } from '../services/api';
 import { formatCurrency, getCurrencySymbol } from '../utils/currencyFormatter';
 
 const EventDetailPage = ({ eventId }) => {
@@ -12,6 +12,9 @@ const EventDetailPage = ({ eventId }) => {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [inWishlist, setInWishlist] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportReason, setReportReason] = useState('');
+  const [reportDescription, setReportDescription] = useState('');
 
   useEffect(() => {
     const authenticated = api.auth.isAuthenticated();
@@ -24,16 +27,42 @@ const EventDetailPage = ({ eventId }) => {
     } else {
       setInWishlist(false);
     }
+    
+    // Test API connectivity
+    testApiConnectivity();
   }, [eventId]);
+
+  const testApiConnectivity = async () => {
+    try {
+      // Simple test to check if API is reachable
+      await axiosInstance.get('/events');
+    } catch (error) {
+      console.warn('API connectivity test failed:', error);
+      // Don't show alert for this test, just log it
+    }
+  };
 
   const fetchEventDetail = async () => {
     try {
       setLoading(true);
       const response = await api.events.getById(eventId);
-      setEvent(response);
+      // Handle different response structures
+      const eventData = response.data || response.event || response;
+      if (eventData) {
+        setEvent(eventData);
+      } else {
+        throw new Error('No event data received');
+      }
     } catch (error) {
       console.error('Error fetching event detail:', error);
-      alert('Failed to load event details');
+      // More detailed error message
+      if (error.response) {
+        alert(`Failed to load event details: ${error.response.status} - ${error.response.statusText}`);
+      } else if (error.request) {
+        alert('Failed to load event details: No response from server. Please check if the backend is running.');
+      } else {
+        alert('Failed to load event details: ' + error.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -179,6 +208,44 @@ const EventDetailPage = ({ eventId }) => {
     }
   };
 
+  const handleReportSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!reportReason) {
+      alert('Please select a reason for reporting');
+      return;
+    }
+    
+    try {
+      const reportData = {
+        event_id: eventId,
+        reason: reportReason,
+        description: reportDescription
+      };
+      
+      const response = await api.reports.create(reportData);
+      // Check if the report was created successfully
+      if (response && (response.success || response.id || response.data)) {
+        setShowReportModal(false);
+        setReportReason('');
+        setReportDescription('');
+        alert('Report submitted successfully. Thank you for helping us maintain a safe community.');
+      } else {
+        throw new Error('Invalid response from server');
+      }
+    } catch (error) {
+      console.error('Error submitting report:', error);
+      // More detailed error message
+      if (error.response) {
+        alert(`Failed to submit report: ${error.response.status} - ${error.response.statusText}`);
+      } else if (error.request) {
+        alert('Failed to submit report: No response from server. Please check if the backend is running.');
+      } else {
+        alert('Failed to submit report: ' + error.message);
+      }
+    }
+  };
+
   return (
     <div className="event-detail-page">
       {/* Header */}
@@ -302,6 +369,20 @@ const EventDetailPage = ({ eventId }) => {
                   </svg>
                   <span>{inWishlist ? 'Saved' : 'Save'}</span>
                 </button>
+                {isAuthenticated && user && (
+                  <button
+                    type="button"
+                    className="event-detail-report-btn"
+                    onClick={() => setShowReportModal(true)}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M9.5 9L12 11.5 14.5 9" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M9.5 14L12 11.5 14.5 14" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                    <span>Report</span>
+                  </button>
+                )}
               </div>
               <h1 className="event-detail-title">{event.title}</h1>
               
@@ -347,9 +428,7 @@ const EventDetailPage = ({ eventId }) => {
 
                 <div className="meta-item">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M17 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                   <div>
@@ -511,6 +590,70 @@ const EventDetailPage = ({ eventId }) => {
           </div>
         </div>
       </section>
+      
+      {/* Report Modal */}
+      {showReportModal && (
+        <div className="report-modal-overlay">
+          <div className="report-modal">
+            <div className="report-modal-header">
+              <h3>Report Event</h3>
+              <button className="report-modal-close" onClick={() => setShowReportModal(false)}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" strokeWidth="2"/>
+                  <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" strokeWidth="2"/>
+                </svg>
+              </button>
+            </div>
+            <form onSubmit={handleReportSubmit}>
+              <div className="report-modal-body">
+                <div className="report-form-group">
+                  <label>Event</label>
+                  <p className="report-event-title">{event.title}</p>
+                </div>
+                
+                <div className="report-form-group">
+                  <label htmlFor="reportReason">Reason for Reporting *</label>
+                  <select
+                    id="reportReason"
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    className="report-form-control"
+                    required
+                  >
+                    <option value="">Select a reason</option>
+                    <option value="Inappropriate Content">Inappropriate Content</option>
+                    <option value="Spam or Fraud">Spam or Fraud</option>
+                    <option value="Copyright Infringement">Copyright Infringement</option>
+                    <option value="Misleading Information">Misleading Information</option>
+                    <option value="Safety Concerns">Safety Concerns</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                
+                <div className="report-form-group">
+                  <label htmlFor="reportDescription">Additional Details (Optional)</label>
+                  <textarea
+                    id="reportDescription"
+                    value={reportDescription}
+                    onChange={(e) => setReportDescription(e.target.value)}
+                    className="report-form-control"
+                    rows="4"
+                    placeholder="Provide any additional information that might help us understand your concern..."
+                  />
+                </div>
+              </div>
+              <div className="report-modal-footer">
+                <button type="button" className="btn-secondary" onClick={() => setShowReportModal(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary">
+                  Submit Report
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
